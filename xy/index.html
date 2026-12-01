@@ -1924,25 +1924,25 @@
 
     // --- Most zwodzony: dopóki strażnik żyje, most jest podniesiony i zamiast
     //     przeprawy jest tylko fosa z wodą - wejście tam kończy się kąpielą.
-    //     Na małej wysepce na środku jeziora stoi dobrze widoczny strażnik.
-    //     Trzeba trafić go 10 razy, dopiero wtedy most opada i można
+    //     Tuż przed mostem, na brzegu, stoi łucznik-strażnik i nie przepuszcza
+    //     króla. Trzeba trafić go 10 razy, dopiero wtedy most opada i można
     //     bezpiecznie przejść na drugi brzeg.
     //     Szerokość fosy (210) jest celowo dobrana: to więcej niż maksymalny
     //     zasięg skoku gracza (MAX_SPEED*czas_lotu ≈ 147px), więc mostu wciąż
     //     nie da się przeskoczyć - a jednocześnie jest wystarczająco krótka,
-    //     by strażnik na wysepce był widoczny na ekranie, zanim gracz dojdzie
-    //     tuż do samej krawędzi brzegu. ---
-    addGround(60);
+    //     żeby nie dało się go ominąć. Brzeg przed mostem jest dłuższy, by było
+    //     miejsce na walkę z łucznikiem. ---
+    addGround(340);
     bridgeX = cx;
     bridgeW = 210;
-    bridgeIslandW = 118;              // wysepka dość szeroka, by łucznik stał na niej pewnie
-    bridgeIslandX = bridgeX + bridgeW/2 - bridgeIslandW/2;
+    bridgeIslandW = 0;                // bez wysepki - łucznik stoi na brzegu przed mostem
+    bridgeIslandX = bridgeX;
+    bridgeGuard = addGuard(-70 - PLAYER_W/2, {hp:10, range:520, shootEvery:1500});
     gap(bridgeW);
     addGround(40);
-    bridgeGuard = addGuard(bridgeIslandX + bridgeIslandW/2 - PLAYER_W/2 - cx, {hp:10, range:520, shootEvery:1500});
 
     // --- Safe landing right at the tower's foot ---
-    addGround(200);
+    addGround(280);
     finishX = cx - 90;
 
     LEVEL_LENGTH = cx;
@@ -2177,6 +2177,24 @@
     if(!shipArrived && shipBoarded && player.x > hi && player.x < hi + 30){ player.x = hi; if(player.vx > 0) player.vx = 0; }
   }
 
+  // Żywy łucznik stoi jak mur - król nie przejdzie przez niego (można go
+  // jedynie przeskoczyć albo pokonać strzałami).
+  function guardBlock(){
+    if(!guards) return;
+    for(const g of guards){
+      if(!g.alive) continue;
+      const feetP = player.y + PLAYER_H, feetG = g.y + PLAYER_H;
+      if(feetP < feetG - 40 || player.y > feetG) continue;   // nad głową łucznika - przelatuje
+      const dx = (player.x + PLAYER_W/2) - (g.x + PLAYER_W/2);
+      const minD = PLAYER_W/2 + 28;      // król zatrzymuje się przed łukiem, nie wchodzi w postać
+      if(Math.abs(dx) < minD){
+        player.x = g.x + PLAYER_W/2 + (dx < 0 ? -minD : minD) - PLAYER_W/2;
+        if(dx < 0 && player.vx > 0) player.vx = 0;
+        if(dx > 0 && player.vx < 0) player.vx = 0;
+      }
+    }
+  }
+
   function updatePlayer(dt){
     // horizontal input
     const wantLeft = input.left, wantRight = input.right;
@@ -2201,6 +2219,7 @@
     player.x += player.vx*dt;
     player.x = clamp(player.x, 0, LEVEL_LENGTH - PLAYER_W);
     shipKeepInside();
+    guardBlock();
     for(const b of blocks){
       if(!blockSolid(b)) continue;
       if(rectsOverlap(player.x,player.y,PLAYER_W,PLAYER_H, b.x,b.y,b.size,b.size)){
@@ -6617,8 +6636,9 @@
     ctx.translate(x + 60, gy+2);
     const s = clamp(H*0.0013, 0.55, 1.1);
     if(towerImgReady && TOWER_IMG.naturalWidth){
-      const H0 = 300;
-      const dh = H0*s;
+      // większa, majestatyczna Mysia Wieża - ok. 1,6x dawnej wysokości
+      // (sięga prawie do górnej krawędzi ekranu)
+      const dh = Math.min(300*s*1.6, gy - 12);
       const dw = dh * (TOWER_IMG.naturalWidth/TOWER_IMG.naturalHeight);
       // cień/kopiec pod wieżą
       ctx.fillStyle = '#eaf2f8';
