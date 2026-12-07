@@ -7,20 +7,15 @@
 //   save    — zapisuje całą treść strony (filmy + teksty + ustawienia)
 //   upload  — wgrywa zdjęcie (dataUrl JPEG/PNG/WEBP) i zwraca jego adres
 //   oembed  — pobiera tytuł (i miniaturę TikToka) dla podanego linku
-import { put } from '@vercel/blob';
 import crypto from 'node:crypto';
-import { checkPassword, sanitizeContent, writeJson, CONTENT_PATH } from './_lib.js';
+import { checkPassword, sanitizeContent, writeJson, writeBackup, writeMedia, CONTENT_PATH } from './_lib.js';
 
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function storeImage(buffer, ext) {
   const name = `${Date.now().toString(36)}-${crypto.randomBytes(5).toString('hex')}.${ext}`;
-  await put('site/media/' + name, buffer, {
-    access: 'private',
-    addRandomSuffix: false,
-    contentType: ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg',
-  });
+  await writeMedia(name, buffer, ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
   return '/api/media?f=' + name;
 }
 
@@ -53,8 +48,8 @@ export default async function handler(req, res) {
       case 'save': {
         const clean = sanitizeContent(body.content);
         await writeJson(CONTENT_PATH, clean);
-        // kopia zapasowa każdej wersji — można ją odzyskać w panelu Vercel → Storage
-        await writeJson(`site/backups/${clean.updatedAt.replace(/[:.]/g, '-')}.json`, clean);
+        // kopia zapasowa każdej wersji (gdyby się nie udała, i tak zapisaliśmy treść)
+        try { await writeBackup(clean); } catch (e) { console.warn('Kopia zapasowa:', e.message); }
         res.status(200).json({ ok: true, content: clean });
         return;
       }
@@ -99,6 +94,10 @@ export default async function handler(req, res) {
     }
   } catch (err) {
     console.error(err);
-    res.status(500).json({ ok: false, error: 'Błąd serwera: ' + (err && err.message ? err.message : 'nieznany') });
+    const msg = err && err.message ? err.message : 'nieznany';
+    const hint = /suspended|blocked/i.test(msg)
+      ? ' — magazyn Vercel Blob przekroczył darmowy limit. Podłącz bazę Upstash Redis (instrukcja w README).'
+      : '';
+    res.status(500).json({ ok: false, error: 'Błąd serwera: ' + msg + hint });
   }
 }

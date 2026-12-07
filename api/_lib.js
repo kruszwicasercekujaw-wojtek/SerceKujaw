@@ -1,24 +1,72 @@
 // Wspólne funkcje dla API panelu admina (plik z "_" nie jest publicznym adresem).
+//
+// GDZIE ZAPISUJEMY DANE:
+// - jeśli do projektu podłączona jest baza Upstash Redis (Vercel → Storage →
+//   Upstash / Redis), używamy jej — darmowy limit to 500 000 operacji miesięcznie;
+// - w przeciwnym razie Vercel Blob (darmowy limit to tylko 2 000 zapisów
+//   miesięcznie, który łatwo przekroczyć — wtedy Vercel blokuje magazyn).
 import { put, get } from '@vercel/blob';
 import crypto from 'node:crypto';
 
 export const CONTENT_PATH = 'site/content.json';
 
+const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+const useRedis = () => Boolean(REDIS_URL && REDIS_TOKEN);
+const KEY = (p) => 'sk:' + p;
+
+async function redis(cmd) {
+  const r = await fetch(REDIS_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmd),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error('Redis: ' + (j.error || r.status));
+  return j.result;
+}
+
 export async function readText(pathname) {
   try {
+    if (useRedis()) return (await redis(['GET', KEY(pathname)])) || null;
     const r = await get(pathname, { access: 'private', useCache: false });
     if (r && r.stream) return await new Response(r.stream).text();
-  } catch (e) { /* brak pliku */ }
+  } catch (e) { /* brak pliku albo magazyn niedostępny */ }
   return null;
 }
 
 export async function writeJson(pathname, data) {
-  await put(pathname, JSON.stringify(data), {
-    access: 'private',
-    addRandomSuffix: false,
-    allowOverwrite: true,
+  const text = JSON.stringify(data);
+  if (useRedis()) { await redis(['SET', KEY(pathname), text]); return; }
+  await put(pathname, text, {
+    access: 'private', addRandomSuffix: false, allowOverwrite: true,
     contentType: 'application/json; charset=utf-8',
   });
+}
+
+// Kopie zapasowe: w Redis trzymamy 20 ostatnich wersji
+export async function writeBackup(data) {
+  if (useRedis()) {
+    await redis(['LPUSH', KEY('backups'), JSON.stringify(data)]);
+    await redis(['LTRIM', KEY('backups'), '0', '19']);
+    return;
+  }
+  await writeJson(`site/backups/${data.updatedAt.replace(/[:.]/g, '-')}.json`, data);
+}
+
+// Zdjęcia wgrane w panelu
+export async function writeMedia(name, buffer, contentType) {
+  if (useRedis()) { await redis(['SET', KEY('media:' + name), buffer.toString('base64')]); return; }
+  await put('site/media/' + name, buffer, { access: 'private', addRandomSuffix: false, contentType });
+}
+
+export async function readMedia(name) {
+  if (useRedis()) {
+    const b64 = await redis(['GET', KEY('media:' + name)]);
+    return b64 ? Buffer.from(b64, 'base64') : null;
+  }
+  const r = await get('site/media/' + name, { access: 'private' });
+  return r && r.stream ? Buffer.from(await new Response(r.stream).arrayBuffer()) : null;
 }
 
 // Porównanie hasła odporne na ataki czasowe
