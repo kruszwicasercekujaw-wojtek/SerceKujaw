@@ -8,16 +8,16 @@
    przez sieć, żeby zdjęcia na pewno dotarły.
    ============================================================ */
 
-const CACHE_NAME = "connect-shell-v2";
+const CACHE_NAME = "connect-shell-v3";
 
 // Statyczne pliki potrzebne, żeby strona w ogóle się wyrenderowała offline.
 const SHELL_FILES = [
   "/connect",
   "/style.css",
   "/connect.js",
-  "/js/boot.js",
-  "/js/site.js",
-  "/data/content.json",
+  "/boot.js",
+  "/dane.js",
+  "/site.js",
   "/assets/logo.png",
   "/assets/icon-192.png",
   "/assets/icon-192-maskable.png",

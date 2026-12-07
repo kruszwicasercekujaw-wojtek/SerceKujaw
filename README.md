@@ -25,7 +25,7 @@ Strona statyczna (HTML/CSS/JS) na Vercel + panel admina pod adresem **/admin**.
   zapisuje automatyczną kopię w Blob (`site/backups/`).
 
 Zapisane dane leżą w Vercel Blob (`site/content.json`, zdjęcia w `site/media/`).
-Dopóki nic nie opublikujesz z panelu, strona korzysta z pliku `data/content.json`.
+Dopóki nic nie opublikujesz z panelu, strona korzysta z pliku `dane.js`.
 
 ## Struktura
 
@@ -33,13 +33,13 @@ Dopóki nic nie opublikujesz z panelu, strona korzysta z pliku `data/content.jso
 index.html                 – strona główna
 connect.html / connect.js  – CONNECT: wysyłka zdjęć (FormSubmit.co) + pobieranie APK + PWA
 polityka-prywatnosci.html  – polityka prywatności
-admin.html / admin.css / js/admin.js – panel admina
+admin.html / admin.css / panel.js – panel admina
 style.css                  – wygląd strony (3 motywy)
-js/boot.js                 – ustawia motyw przed narysowaniem strony
-js/site.js                 – wspólne: treść, menu, belka „Polecam”
-js/home.js                 – filmy i odtwarzacz
-js/video.js                – rozpoznawanie linków YouTube/FB/TikTok/IG
-data/content.json          – treść domyślna
+boot.js                    – ustawia motyw przed narysowaniem strony
+site.js                    – wspólne: treść, menu, belka „Polecam”
+home.js                    – filmy i odtwarzacz
+video.js                   – rozpoznawanie linków YouTube/FB/TikTok/IG
+dane.js                    – treść domyślna (filmy, teksty)
 api/content.js             – odczyt treści (publiczny)
 api/admin.js               – zapis z panelu (wymaga hasła)
 api/media.js               – wyświetlanie zdjęć wgranych w panelu
