@@ -41,7 +41,8 @@
     t.classList.toggle("bad", !!bad);
     t.hidden = false;
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => (t.hidden = true), bad ? 6000 : 2800);
+    // błędy zostają na ekranie, dopóki ich nie klikniesz
+    if (!bad) toast._t = setTimeout(() => (t.hidden = true), 2800);
   }
 
   function setDirty(on) {
@@ -99,6 +100,8 @@
     toast("Obraz wgrany.");
     return j.url;
   }
+
+  $("#toast").addEventListener("click", () => ($("#toast").hidden = true));
 
   /* ---------- logowanie ---------- */
   async function tryLogin(pw, silent) {
