@@ -1,18 +1,19 @@
 // /api/export-txt.js
-// Zwraca surową zawartość wynik.txt jako plik do pobrania (store prywatny).
-
+// Zwraca wszystkie wyniki jako plik wynik.txt do pobrania (linie: nick;wynik;czas).
 import { get } from '@vercel/blob';
+import { useRedis, redisPipeline } from './_lib.js';
 
 export default async function handler(req, res) {
   try {
     let text = '';
-    try {
-      const result = await get('wynik.txt', { access: 'private', useCache: false });
-      if (result && result.stream) {
-        text = await new Response(result.stream).text();
-      }
-    } catch (e) {
-      // Plik jeszcze nie istnieje — zwrócimy pusty plik.
+    if (useRedis()) {
+      const [lines] = await redisPipeline([['LRANGE', 'game:scores', '0', '-1']]);
+      text = (lines || []).join('\n') + ((lines || []).length ? '\n' : '');
+    } else {
+      try {
+        const result = await get('wynik.txt', { access: 'private', useCache: false });
+        if (result && result.stream) text = await new Response(result.stream).text();
+      } catch (e) { /* plik jeszcze nie istnieje */ }
     }
 
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');

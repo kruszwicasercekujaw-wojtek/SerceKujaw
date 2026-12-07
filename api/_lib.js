@@ -12,7 +12,7 @@ export const CONTENT_PATH = 'site/content.json';
 
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
-const useRedis = () => Boolean(REDIS_URL && REDIS_TOKEN);
+export const useRedis = () => Boolean(REDIS_URL && REDIS_TOKEN);
 const KEY = (p) => 'sk:' + p;
 
 async function redis(cmd) {
@@ -24,6 +24,20 @@ async function redis(cmd) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.error) throw new Error('Redis: ' + (j.error || r.status));
   return j.result;
+}
+
+// Kilka poleceń w jednym zapytaniu (taniej i szybciej)
+export async function redisPipeline(cmds) {
+  const r = await fetch(REDIS_URL.replace(/\/$/, '') + '/pipeline', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmds),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !Array.isArray(j)) throw new Error('Redis: ' + r.status);
+  const bad = j.find((x) => x && x.error);
+  if (bad) throw new Error('Redis: ' + bad.error);
+  return j.map((x) => x.result);
 }
 
 export async function readText(pathname) {

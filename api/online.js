@@ -1,20 +1,20 @@
 // /api/online.js
-// Funkcja serwerowa Vercel — liczy graczy aktualnie online.
-// Każdy klient wysyła regularnie "heartbeat" ze swoim sessionId (co ~12s).
-// Serwer trzyma listę sesji z czasem ostatniego sygnału w pliku
-// online.txt w prywatnym Vercel Blob Storage (ten sam mechanizm co
-// wynik.txt w save-score.js) i zwraca liczbę sesji aktywnych w ciągu
-// ostatnich HEARTBEAT_WINDOW_MS milisekund.
-
+// Licznik graczy online. Każdy gracz co ~12 s wysyła "heartbeat" ze swoim sessionId,
+// a serwer zwraca liczbę sesji aktywnych w ostatnich 30 sekundach.
+// - z bazą Upstash Redis: sorted set (sesja → czas ostatniego sygnału)
+// - bez Redisa: jak dawniej, plik online.txt w Vercel Blob
+//   (UWAGA: to właśnie ten zapis co 12 s wyczerpywał darmowy limit Blob)
 import { put, get } from '@vercel/blob';
+import { useRedis, redisPipeline } from './_lib.js';
 
-const HEARTBEAT_WINDOW_MS = 30000; // sesja liczy się jako "online" 30s od ostatniego sygnału
+const HEARTBEAT_WINDOW_MS = 30000;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST' && req.method !== 'GET') {
     res.status(405).json({ ok: false, error: 'Method not allowed' });
     return;
   }
+  res.setHeader('Cache-Control', 'no-store');
 
   try {
     let sessionId = '';
@@ -22,42 +22,35 @@ export default async function handler(req, res) {
       sessionId = typeof (req.body || {}).sessionId === 'string' ? req.body.sessionId : '';
       sessionId = sessionId.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 64);
     }
+    const now = Date.now();
 
-    // --- wczytanie obecnej listy sesji ---
+    if (useRedis()) {
+      const cutoff = String(now - HEARTBEAT_WINDOW_MS);
+      const cmds = [['ZREMRANGEBYSCORE', 'game:online', '-inf', cutoff]];
+      if (sessionId) cmds.push(['ZADD', 'game:online', String(now), sessionId]);
+      cmds.push(['ZCARD', 'game:online']);
+      const out = await redisPipeline(cmds);
+      res.status(200).json({ ok: true, count: Number(out[out.length - 1]) || 0 });
+      return;
+    }
+
+    // --- tryb dawny: Vercel Blob ---
     let existingText = '';
     try {
       const result = await get('online.txt', { access: 'private', useCache: false });
-      if (result && result.stream) {
-        existingText = await new Response(result.stream).text();
-      }
-    } catch (e) {
-      // Plik jeszcze nie istnieje przy pierwszym zapisie — to nie jest błąd.
-    }
+      if (result && result.stream) existingText = await new Response(result.stream).text();
+    } catch (e) { /* plik jeszcze nie istnieje */ }
 
-    // --- odfiltrowanie sesji, które wygasły (brak heartbeatu w oknie czasowym) ---
-    const now = Date.now();
     const sessions = new Map();
-    existingText.split('\n').forEach(line => {
+    existingText.split('\n').forEach((line) => {
       const [id, ts] = line.split(';');
-      if (!id || !ts) return;
       const t = parseInt(ts, 10);
-      if (Number.isFinite(t) && now - t < HEARTBEAT_WINDOW_MS) {
-        sessions.set(id, t);
-      }
+      if (id && Number.isFinite(t) && now - t < HEARTBEAT_WINDOW_MS) sessions.set(id, t);
     });
+    if (sessionId) sessions.set(sessionId, now);
 
-    // --- doliczenie/odświeżenie bieżącej sesji przy heartbeacie ---
-    if (sessionId) {
-      sessions.set(sessionId, now);
-    }
-
-    const count = sessions.size;
-
-    // --- zapis nowej listy tylko przy heartbeacie (POST) ---
     if (req.method === 'POST') {
-      const newText = Array.from(sessions.entries())
-        .map(([id, t]) => `${id};${t}`)
-        .join('\n') + '\n';
+      const newText = Array.from(sessions.entries()).map(([id, t]) => `${id};${t}`).join('\n') + '\n';
       await put('online.txt', newText, {
         access: 'private',
         addRandomSuffix: false,
@@ -66,7 +59,7 @@ export default async function handler(req, res) {
       });
     }
 
-    res.status(200).json({ ok: true, count });
+    res.status(200).json({ ok: true, count: sessions.size });
   } catch (err) {
     console.error(err);
     res.status(500).json({ ok: false, error: 'Błąd licznika online.' });

@@ -1,8 +1,9 @@
 // /api/save-score.js
-// Funkcja serwerowa Vercel — dopisuje wynik gracza do pliku wynik.txt
-// przechowywanego w prywatnym Vercel Blob Storage.
-
+// Zapisuje wynik gracza.
+// - z bazą Upstash Redis: lista wszystkich wyników + ranking (sorted set)
+// - bez Redisa: jak dawniej, dopisuje linię do wynik.txt w Vercel Blob
 import { put, get } from '@vercel/blob';
+import { useRedis, redisPipeline } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -24,22 +25,25 @@ export default async function handler(req, res) {
       return;
     }
 
-    // --- wczytanie obecnej zawartości wynik.txt (jeśli istnieje) ---
+    const line = `${name};${score};${Date.now()}`;
+
+    if (useRedis()) {
+      await redisPipeline([
+        ['RPUSH', 'game:scores', line],          // pełna historia (do eksportu wynik.txt)
+        ['ZADD', 'game:top', String(score), line], // ranking
+      ]);
+      res.status(200).json({ ok: true, name, score });
+      return;
+    }
+
+    // --- tryb dawny: Vercel Blob ---
     let existingText = '';
     try {
       const result = await get('wynik.txt', { access: 'private', useCache: false });
-      if (result && result.stream) {
-        existingText = await new Response(result.stream).text();
-      }
-    } catch (e) {
-      // Plik jeszcze nie istnieje przy pierwszym zapisie — to nie jest błąd.
-    }
+      if (result && result.stream) existingText = await new Response(result.stream).text();
+    } catch (e) { /* plik jeszcze nie istnieje */ }
 
-    const line = `${name};${score};${Date.now()}\n`;
-    const newText = existingText + line;
-
-    // --- nadpisanie tego samego pliku (bez losowego sufiksu w nazwie) ---
-    await put('wynik.txt', newText, {
+    await put('wynik.txt', existingText + line + '\n', {
       access: 'private',
       addRandomSuffix: false,
       allowOverwrite: true,
