@@ -157,4 +157,5 @@ textarea { resize: vertical; }
   background: var(--ok); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 600;
   max-width: calc(100% - 24px); box-shadow: 0 10px 30px -10px rgba(0,0,0,.4);
 }
-.toast.bad { background: var(--red); }
+.toast.bad { background: var(--red); cursor: pointer; }
+.toast.bad::after { content: "  (kliknij, aby zamknąć)"; font-weight: 400; opacity: .85; }
