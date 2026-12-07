@@ -10,8 +10,21 @@ import crypto from 'node:crypto';
 
 export const CONTENT_PATH = 'site/content.json';
 
-const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+// Szukamy zmiennych bazy także z dowolnym przedrostkiem (np. STORAGE_KV_REST_API_URL),
+// bo Vercel pozwala go ustawić przy podłączaniu bazy.
+function findEnv(suffixes) {
+  for (const s of suffixes) if (process.env[s]) return process.env[s];
+  const key = Object.keys(process.env).find((k) => suffixes.some((s) => k.endsWith('_' + s)));
+  return key ? process.env[key] : '';
+}
+const REDIS_URL = findEnv(['KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL']);
+const REDIS_TOKEN = findEnv(['KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN']);
+
+// Do diagnostyki (/api/status) — tylko NAZWY zmiennych, nigdy wartości
+export function storageInfo() {
+  const names = Object.keys(process.env).filter((k) => /REDIS|KV_|BLOB_|ADMIN_PASSWORD/.test(k)).sort();
+  return { redisConfigured: useRedis(), envNames: names };
+}
 export const useRedis = () => Boolean(REDIS_URL && REDIS_TOKEN);
 const KEY = (p) => 'sk:' + p;
 
