@@ -7,7 +7,25 @@
 import { put, get } from '@vercel/blob';
 import { useRedis, redisPipeline } from './_lib.js';
 
-const HEARTBEAT_WINDOW_MS = 30000;
+const HEARTBEAT_WINDOW_MS = 30000; // tryb Blob (dawny)
+
+// --- oszczędny tryb Redis ---
+// Gra wysyła sygnał co 12 s. Żeby zużywać mniej darmowego limitu bazy:
+//  - każda sesja zapisuje się tylko co drugi sygnał (mniej więcej co 24 s),
+//  - liczymy sesje z ostatnich 45 s (zapas, żeby nikt nie „znikał” między zapisami),
+//  - liczbę graczy pamiętamy przez 6 s (kolejne zapytania nie pytają bazy),
+//  - stare sesje sprzątamy tylko co jakiś czas, a nie przy każdym sygnale.
+// Efekt: ok. połowa operacji w porównaniu z poprzednią wersją.
+const REDIS_WINDOW_MS = 45000;
+const COUNT_CACHE_MS = 6000;
+const CLEANUP_CHANCE = 0.03;
+let cached = { count: 0, at: 0 };
+
+function shouldWrite(sessionId, now) {
+  let h = 0;
+  for (let i = 0; i < sessionId.length; i++) h = (h * 31 + sessionId.charCodeAt(i)) | 0;
+  return ((Math.floor(now / 12000) + h) % 2 + 2) % 2 === 0;
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST' && req.method !== 'GET') {
@@ -25,12 +43,22 @@ export default async function handler(req, res) {
     const now = Date.now();
 
     if (useRedis()) {
-      const cutoff = String(now - HEARTBEAT_WINDOW_MS);
-      const cmds = [['ZREMRANGEBYSCORE', 'game:online', '-inf', cutoff]];
-      if (sessionId) cmds.push(['ZADD', 'game:online', String(now), sessionId]);
-      cmds.push(['ZCARD', 'game:online']);
-      const out = await redisPipeline(cmds);
-      res.status(200).json({ ok: true, count: Number(out[out.length - 1]) || 0 });
+      const cmds = [];
+      const write = Boolean(sessionId) && shouldWrite(sessionId, now);
+      if (write) cmds.push(['ZADD', 'game:online', String(now), sessionId]);
+      if (Math.random() < CLEANUP_CHANCE) {
+        cmds.push(['ZREMRANGEBYSCORE', 'game:online', '-inf', String(now - REDIS_WINDOW_MS)]);
+      }
+      const fresh = now - cached.at < COUNT_CACHE_MS;
+      const needCount = !fresh || write;
+      if (needCount) cmds.push(['ZCOUNT', 'game:online', String(now - REDIS_WINDOW_MS), '+inf']);
+
+      if (cmds.length) {
+        const out = await redisPipeline(cmds);
+        if (needCount) cached = { count: Number(out[out.length - 1]) || 0, at: now };
+      }
+      // gracz, który właśnie wysłał sygnał, zawsze liczy się jako online
+      res.status(200).json({ ok: true, count: Math.max(cached.count, sessionId ? 1 : 0) });
       return;
     }
 
