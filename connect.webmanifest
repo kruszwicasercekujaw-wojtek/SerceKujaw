@@ -2,13 +2,13 @@
   "name": "Connect - Serce Kujaw",
   "short_name": "Connect",
   "description": "Wyślij zdjęcie z Kruszwicy do Serce Kujaw — może pojawi się na stronie lub w kolejnym materiale.",
-  "start_url": "/connect.html?source=pwa",
+  "start_url": "/connect?source=pwa",
   "scope": "/",
   "id": "/connect.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0a09",
-  "theme_color": "#0a0a09",
+  "background_color": "#15110f",
+  "theme_color": "#15110f",
   "lang": "pl",
   "icons": [
     {

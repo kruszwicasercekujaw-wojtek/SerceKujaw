@@ -3,49 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Polityka prywatności | CONNECT — Serce Kujaw</title>
+<title>Polityka prywatności | Connect – Serce Kujaw</title>
 <meta name="description" content="Polityka prywatności aplikacji CONNECT – Kruszwica Serce Kujaw.">
 <link rel="icon" href="assets/logo.png">
-<meta name="theme-color" content="#0a0a09">
+<meta name="theme-color" content="#15110f">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bad+Script&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<script src="/js/boot.js"></script>
+<link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="page-policy">
 
-<div class="grain"></div>
-
-<header class="nav">
+<header class="site-nav">
   <div class="nav-inner">
-    <a href="index.html#top" class="nav-brand">
-      <img src="assets/logo.png" alt="Serce Kujaw logo" class="nav-logo">
+    <a href="/" class="brand" aria-label="Serce Kujaw – strona główna">
+      <img src="assets/logo.png" alt="Kruszwica Serce Kujaw">
     </a>
-
-    <button class="nav-toggle" id="navToggle" aria-label="Otwórz menu">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
-    <nav class="nav-links" id="navLinks">
-      <a href="connect.html">WRÓĆ</a>
+    <nav class="nav-links nav-links-static">
+      <a href="/connect" class="pill pill-connect">Wróć do Connect</a>
     </nav>
   </div>
 </header>
 
 <main>
-
-  <section class="connect-hero" id="top">
-    <span class="section-num">Prywatność</span>
-    <h1>Polityka prywatności</h1>
-    <p class="connect-lead">Aplikacja CONNECT – Kruszwica Serce Kujaw</p>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>Polityka prywatności</h1>
+      <p class="lead">Aplikacja CONNECT – Kruszwica Serce Kujaw</p>
+    </div>
   </section>
 
-  <section class="policy-section">
-
+  <section class="section">
+    <div class="wrap">
+      <article class="panel prose policy">
     <h2>1. Administrator danych</h2>
     <p>
       Administratorem danych przesyłanych za pośrednictwem aplikacji CONNECT jest
@@ -104,32 +95,20 @@
       prywatności. Aktualna wersja dokumentu będzie zawsze dostępna w aplikacji CONNECT.
     </p>
 
-    <p class="policy-updated">Ostatnia aktualizacja: lipiec 2026.</p>
-
-    <div class="policy-back">
-      <a href="connect.html" class="btn-primary">Zapoznałem się ↩ Wróć do CONNECT</a>
+    <p class="small">Ostatnia aktualizacja: lipiec 2026.</p>
+        <p><a href="/connect" class="btn btn-primary">Wróć do Connect</a></p>
+      </article>
     </div>
-
   </section>
-
 </main>
 
 <footer class="footer">
-  <img src="assets/logo.png" alt="Serce Kujaw" class="footer-logo">
-  <p>&copy; <span id="year"></span> Serce Kujaw — Kruszwica</p>
+  <div class="wrap footer-inner">
+    <img src="assets/logo.png" alt="" class="footer-logo">
+    <p>&copy; <span id="year"></span> Kruszwica Serce Kujaw</p>
+  </div>
 </footer>
 
-<script>
-  document.getElementById("year").textContent = new Date().getFullYear();
-
-  const navToggle = document.getElementById("navToggle");
-  const navLinks = document.getElementById("navLinks");
-  if (navToggle && navLinks) {
-    navToggle.addEventListener("click", () => navLinks.classList.toggle("active"));
-    navLinks.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => navLinks.classList.remove("active"));
-    });
-  }
-</script>
+<script src="/js/site.js"></script>
 </body>
 </html>

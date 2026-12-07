@@ -3,182 +3,146 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kruszwica-Serce Kujaw</title>
-<meta name="description" content="Portfolio wideo — Kruszwica, Serce Kujaw. Filmy, relacje i historie z miasta nad Gopłem.">
+<title>Kruszwica – Serce Kujaw</title>
+<meta name="description" content="Filmy, relacje i historie z Kruszwicy i znad Gopła. Wojciech Danielewski – Kruszwica Serce Kujaw.">
+<meta property="og:title" content="Kruszwica – Serce Kujaw">
+<meta property="og:description" content="Filmy, relacje i historie z Kruszwicy i znad Gopła.">
+<meta property="og:image" content="/assets/logo.png">
+<meta name="theme-color" content="#15110f">
 <link rel="icon" href="assets/logo.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bad+Script&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<script src="/js/boot.js"></script>
+<link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="page-home">
 
-<div class="grain"></div>
+<a class="skip" href="#filmy">Przejdź do filmów</a>
 
-<header class="nav">
+<header class="site-nav">
   <div class="nav-inner">
-    <a href="#top" class="nav-brand">
-      <img src="assets/logo.png" alt="Serce Kujaw logo" class="nav-logo">
+    <a href="/" class="brand" aria-label="Serce Kujaw – strona główna">
+      <img src="assets/logo.png" alt="Kruszwica Serce Kujaw">
     </a>
-
-    <!-- Przycisk menu mobilnego -->
-    <button class="nav-toggle" id="navToggle" aria-label="Otwórz menu">
-      <span></span>
-      <span></span>
-      <span></span>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
     </button>
-
     <nav class="nav-links" id="navLinks">
       <a href="#filmy">Filmy</a>
       <a href="#o-mnie">O mnie</a>
-      <a href="#wesprzyj-mnie" class="nav-support" id="supportNavBtn">WESPRZYJ MNIE</a>
-      <a href="connect.html" class="nav-connect">CONNECT</a>
       <a href="#kontakt">Kontakt</a>
+      <a href="/connect" class="pill pill-connect">Connect</a>
+      <a href="https://buycoffee.to/SerceKujaw" data-support-link target="_blank" rel="noopener noreferrer" class="pill pill-support">Wesprzyj mnie</a>
     </nav>
   </div>
 </header>
 
 <main>
 
-  <!-- HERO -->
   <section class="hero" id="top">
-    <svg class="tower-mark" viewBox="0 0 220 420" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="1.4">
-        <path d="M70 420 L70 90 L110 40 L150 90 L150 420" />
-        <path d="M70 90 L150 90" />
-        <path d="M78 130 L142 130 M78 175 L142 175 M78 220 L142 220 M78 265 L142 265 M78 310 L142 310 M78 355 L142 355" opacity="0.5"/>
-        <path d="M110 40 L110 420" opacity="0.4" stroke-dasharray="2 6"/>
-        <circle cx="95" cy="150" r="2.5" fill="currentColor" stroke="none"/>
-        <circle cx="125" cy="150" r="2.5" fill="currentColor" stroke="none"/>
-        <circle cx="95" cy="195" r="2.5" fill="currentColor" stroke="none"/>
-        <circle cx="125" cy="195" r="2.5" fill="currentColor" stroke="none"/>
-        <circle cx="95" cy="240" r="2.5" fill="currentColor" stroke="none"/>
-        <circle cx="125" cy="240" r="2.5" fill="currentColor" stroke="none"/>
-        <circle cx="95" cy="285" r="2.5" fill="currentColor" stroke="none"/>
-        <circle cx="125" cy="285" r="2.5" fill="currentColor" stroke="none"/>
-        <path d="M50 400 L70 380 L70 420 Z" opacity="0.6"/>
-        <path d="M50 400 L20 400 M20 400 L20 415 M35 400 L35 415" opacity="0.4"/>
-      </g>
-    </svg>
-
-    <p class="eyebrow">Kruszwica &middot; nad Gopłem</p>
-    <h1 class="headline">
-      Serce <span class="script">Kujaw</span><br>KRUSZWICA
-    </h1>
-    <p class="hero-sub">
-      Film i montaż to moja pasja.
-      Filmuję miasto, ludzi i chwile znad Gopła - od Mysiej Wieży po lokalne historie,
-      których nie usłyszysz nigdzie indziej.
-    </p>
-    <a href="#filmy" class="btn-primary">Zobacz filmy ↓</a>
-
-    <div class="hero-line" aria-hidden="true"></div>
-  </section>
-
-  <!-- FILMY -->
-  <section class="films" id="filmy">
-    <div class="section-head">
-      <span class="section-num">Materiały</span>
-      <h2>Filmy</h2>
-      <p class="section-sub">Kliknij, żeby obejrzeć na stronie.</p>
-    </div>
-
-    <div class="film-grid" id="filmGrid">
-      <!-- karty wstrzykiwane przez script.js -->
-    </div>
-
-    <p class="empty-state" id="emptyState" hidden>
-      Na razie pusto — pierwszy film pojawi się tu lada moment.
-    </p>
-  </section>
-
-  <!-- O MNIE -->
-  <section class="about" id="o-mnie">
-    <div class="about-grid">
-      <div class="about-text">
-        <span class="section-num">Kim jestem</span>
-        <h2>Kruszwica to nie punkt na mapie.<br>To miejsce, które opowiadam.</h2>
-        
-        <!-- Zdjęcie umieszczone pod nagłówkiem -->
-        <img src="assets/wojtek.jpg" alt="Wojciech Danielewski" class="about-avatar">
-
-        <p>
-          Nazywam się Wojciech Danielewski i od lat z pasją pokazuję Kruszwicę taką, jaka jest naprawdę. Opowiadam o jej historii, sięgając do legendy o Popielu i myszach, ale przede wszystkim dokumentuję to, co dzieje się tu i teraz. Z kamerą jestem wszędzie tam, gdzie tworzy się lokalna historia. Towarzyszę mieszkańcom podczas wydarzeń, rozmawiam z ludźmi pełnymi pasji i pokazuję miejsca, które budują wyjątkowy charakter naszego miasta.
-        </p>
-        <p>
-          Nie działam według gotowego scenariusza. Najciekawsze historie rodzą się spontanicznie, dlatego staram się być blisko ludzi i wydarzeń, aby uchwycić prawdziwe emocje oraz atmosferę każdej chwili.
-        </p>
-        <p>
-          W swoich materiałach wykorzystuję profesjonalny sprzęt filmowy oraz ujęcia z drona, które pozwalają spojrzeć na Kruszwicę z zupełnie innej perspektywy. Jezioro Gopło, Mysia Wieża, zabytki, przyroda i lokalne wydarzenia z lotu ptaka pokazują piękno regionu w sposób, którego nie widać z ziemi.
-        </p>
-        <p>
-          Moim celem jest nie tylko tworzenie filmów i relacji, ale także budowanie cyfrowej kroniki Kruszwicy. Chcę, aby mieszkańcy mogli wracać do ważnych chwil, a osoby spoza naszego regionu odkrywały miejsce pełne historii, tradycji i niezwykłych ludzi. Każdy materiał to kolejna opowieść o mieście, które warto poznawać i pokazywać światu.
-        </p>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-logo"><img src="assets/logo.png" alt="Kruszwica Serce Kujaw"></div>
+        <h1 id="heroTitle">Kruszwica z bliska</h1>
+        <p class="hero-text" id="heroText">Film i montaż to moja pasja. Filmuję miasto, ludzi i chwile znad Gopła – od Mysiej Wieży po lokalne historie, których nie usłyszysz nigdzie indziej.</p>
+        <div class="hero-actions">
+          <a href="#filmy" class="btn btn-primary">Zobacz filmy</a>
+          <a href="/connect" class="btn btn-ghost">Wyślij zdjęcie</a>
+        </div>
       </div>
-      <div class="about-media">
-        <img src="assets/logo.png" alt="" class="about-logo">
+      <div class="hero-feature" id="heroFeature" aria-live="polite">
+        <div class="feature-skeleton"></div>
       </div>
     </div>
   </section>
 
-  <!-- WESPRZYJ MNIE -->
-  <section class="support" id="wesprzyj-mnie">
-    <div class="support-inner">
-      <span class="section-num">Wsparcie</span>
-      <h2>WESPRZYJ MNIE</h2>
-      
-      <p class="support-lead">👉 Podoba Ci się to, co robię? 🔥🎥</p>
-      <p class="support-text">Postaw mi wirtualną kawę ☕ i dodaj energii do tworzenia kolejnych materiałów!</p>
-      
-      <div class="support-action">
-        <span>➡️ Wjedź na stronę:</span>
-        <a href="https://buycoffee.to/SerceKujaw" target="_blank" rel="noopener noreferrer" class="btn-primary" id="buyCoffeeLink">
-          buycoffee.to/SerceKujaw
-        </a>
+  <section class="section films" id="filmy">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Filmy</h2>
+        <p id="filmCount">Relacje, zapowiedzi i ujęcia z drona. Kliknij, żeby obejrzeć.</p>
       </div>
-
-      <p class="support-thanks">Dzięki Waszemu wsparciu mogę działać jeszcze mocniej ♥️💪</p>
+      <div class="filters" role="tablist" aria-label="Rodzaj materiału" id="filters">
+        <button role="tab" class="chip is-active" data-filter="all" aria-selected="true">Wszystkie</button>
+        <button role="tab" class="chip" data-filter="landscape" aria-selected="false">Filmy</button>
+        <button role="tab" class="chip" data-filter="portrait" aria-selected="false">Rolki i shorty</button>
+      </div>
+      <div class="film-grid" id="filmGrid"></div>
+      <p class="empty" id="emptyState" hidden>Pierwszy film pojawi się tu lada moment.</p>
+      <div class="more-wrap"><button class="btn btn-ghost" id="moreBtn" hidden>Pokaż więcej filmów</button></div>
     </div>
   </section>
 
-  <!-- KONTAKT -->
-  <section class="contact" id="kontakt">
-    <h2>Masz historię do pokazania?</h2>
-    <p>Napisz!</p>
-    <div class="contact-links" id="contactLinks">
-      <!-- wstrzykiwane przez script.js -->
+  <section class="section about" id="o-mnie">
+    <div class="wrap about-grid">
+      <figure class="about-photo">
+        <img src="assets/wojtek.jpg" alt="Wojciech Danielewski" id="aboutPhoto" loading="lazy">
+        <figcaption>Wojciech Danielewski</figcaption>
+      </figure>
+      <div class="about-copy">
+        <h2 id="aboutTitle">Kruszwica to nie punkt na mapie. To miejsce, które opowiadam.</h2>
+        <div class="prose" id="aboutText"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band band-connect">
+    <div class="wrap band-inner">
+      <div>
+        <h2 id="connectTitle">Masz zdjęcie z Kruszwicy?</h2>
+        <p id="connectText">Wyślij je przez CONNECT. Najciekawsze kadry trafią na stronę albo do kolejnego materiału – zawsze z podpisem autora.</p>
+      </div>
+      <a href="/connect" class="btn btn-primary">Wyślij zdjęcie</a>
+    </div>
+  </section>
+
+  <section class="section band band-support" id="wesprzyj-mnie">
+    <div class="wrap band-inner">
+      <div>
+        <h2 id="supportTitle">Podoba Ci się to, co robię?</h2>
+        <p id="supportText">Postaw mi wirtualną kawę i dodaj energii do tworzenia kolejnych materiałów.</p>
+      </div>
+      <a href="https://buycoffee.to/SerceKujaw" data-support-link target="_blank" rel="noopener noreferrer" class="btn btn-support">Postaw kawę na buycoffee.to</a>
+    </div>
+  </section>
+
+  <section class="section contact" id="kontakt">
+    <div class="wrap">
+      <h2 id="contactTitle">Masz historię do pokazania?</h2>
+      <p id="contactText">Napisz – chętnie przyjadę z kamerą.</p>
+      <div class="contact-links" id="contactLinks"></div>
     </div>
   </section>
 
 </main>
 
 <footer class="footer">
-  <img src="assets/logo.png" alt="Serce Kujaw" class="footer-logo">
-  <p>&copy; <span id="year"></span> Serce Kujaw — Kruszwica</p>
+  <div class="wrap footer-inner">
+    <img src="assets/logo.png" alt="" class="footer-logo">
+    <p>&copy; <span id="year"></span> Kruszwica Serce Kujaw</p>
+    <p class="footer-links"><a href="/connect">Connect</a><a href="/polityka-prywatnosci">Polityka prywatności</a></p>
+  </div>
 </footer>
 
-<!-- STAŁA BELKA REKLAMOWA NA DOLE -->
-<div class="bottom-ad-bar">
-  <div class="ad-content">
-    <span class="ad-label">POLECAM:</span>
-    <a href="https://www.facebook.com/wakacjepltorunstawki" target="_blank" rel="noopener noreferrer">
-      <img src="assets/wakacje.jpg" alt="Wakacje.pl Toruń Stawki" class="ad-logo">
-    </a>
-    <a href="https://kruszwica.net" target="_blank" rel="noopener noreferrer">
-      <img src="assets/kruszwicanet.jpg" alt="Kruszwica.net" class="ad-logo">
-    </a>
-    <a href="https://kruszwica.dlawas.info/" target="_blank" rel="noopener noreferrer">
-      <img src="assets/dlawas.jpg" alt="Kruszwica DlaWas.info" class="ad-logo">
-    </a>
-    <a href="https://www.facebook.com/profile.php?id=61558717479239" target="_blank" rel="noopener noreferrer">
-      <img src="assets/potencjał.jpg" alt="Odkryj Swój Potencjał" class="ad-logo">
-    </a>
-    <a href="https://www.facebook.com/profile.php?id=100065136093573" target="_blank" rel="noopener noreferrer">
-      <img src="assets/delikatesy.jpg" alt="Delikatesy" class="ad-logo">
-    </a>
+<aside class="sponsor-bar" id="sponsorBar" hidden aria-label="Polecam"></aside>
+
+<div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" data-close aria-label="Zamknij">✕</button>
+    <div class="modal-media" id="modalMedia"></div>
+    <div class="modal-info">
+      <p class="modal-date" id="modalDate"></p>
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc"></p>
+      <p class="modal-ext" id="modalExt"></p>
+    </div>
   </div>
 </div>
 
-<script src="script.js"></script>
+<script src="/js/video.js"></script>
+<script src="/js/site.js"></script>
+<script src="/js/home.js"></script>
 </body>
 </html>

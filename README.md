@@ -1,78 +1,54 @@
-# Serce Kujaw — portfolio wideo
+# Kruszwica – Serce Kujaw
 
-Prosta, statyczna strona (HTML/CSS/JS, bez frameworka) gotowa do wrzucenia na Vercel.
+Strona statyczna (HTML/CSS/JS) na Vercel + panel admina pod adresem **/admin**.
 
-## Jak dodać nowy film
+## Panel admina – jednorazowa konfiguracja
 
-Otwórz plik `script.js` i w tablicy `VIDEOS` na górze pliku dodaj nowy obiekt, np.:
+1. **Vercel → projekt → Settings → Environment Variables** – dodaj:
+   - `ADMIN_PASSWORD` = Twoje hasło do panelu (min. 8 znaków, najlepiej dłuższe).
+2. Upewnij się, że do projektu jest podłączony **Vercel Blob** (Storage → Blob).
+   Gra już go używa, więc zmienna `BLOB_READ_WRITE_TOKEN` powinna istnieć.
+3. Zrób ponowny deploy (Deployments → … → Redeploy), żeby hasło zaczęło działać.
+4. Wejdź na `twojadomena.pl/admin` i zaloguj się.
 
-```js
-{
-  title: "Tytuł filmu",
-  url: "https://www.youtube.com/watch?v=XXXXXXXXXXX",
-  description: "Krótki opis filmu.",
-  date: "Lipiec 2026"
-}
-```
+## Co można zmieniać w panelu
 
-Dla linków YouTube miniaturka wygeneruje się automatycznie. Dla TikToka/Instagrama
-karta pokaże ciemne tło z ikonką odtwarzania (serduszko z logo).
+- **Filmy** – dodawanie, edycja, usuwanie, kolejność (strzałki), film wyróżniony
+  (duży na górze strony), ukrywanie, własna miniatura.
+  Wklej link z YouTube / Facebooka / TikToka / Instagrama – panel sam rozpozna
+  serwis i format (poziomy / rolka), a dla YouTube i TikToka pobierze tytuł.
+- **Teksty** – nagłówek, „O mnie” (+ zdjęcie), Connect, wsparcie, kontakt, link do APK.
+- **Polecam** – logotypy w belce na dole strony.
+- **Wygląd** – jeden z trzech motywów: Wieża nocą, Gopło, Jarmark.
+  Podgląd bez zapisywania: `twojadomena.pl/?motyw=goplo` (albo `noc`, `jarmark`).
+- **Kopia** – pobranie / wczytanie kopii całej treści. Dodatkowo każda publikacja
+  zapisuje automatyczną kopię w Blob (`site/backups/`).
 
-Linki kontaktowe (Facebook, YouTube itd.) edytujesz w tablicy `CONTACT_LINKS`
-w tym samym pliku.
+Zapisane dane leżą w Vercel Blob (`site/content.json`, zdjęcia w `site/media/`).
+Dopóki nic nie opublikujesz z panelu, strona korzysta z pliku `data/content.json`.
 
-## Jak wystawić stronę na Vercel
-
-**Opcja A — najszybsza, bez GitHuba:**
-1. Wejdź na [vercel.com](https://vercel.com) i załóż konto (może być przez e-mail).
-2. Kliknij "Add New… → Project".
-3. Wybierz "Deploy" przez przeciągnięcie folderu (drag & drop) — przeciągnij
-   cały folder `kruszwica-portfolio` na stronę Vercel.
-4. Gotowe — strona dostanie adres w stylu `twoja-nazwa.vercel.app`.
-
-**Opcja B — przez GitHub (łatwiejsze późniejsze aktualizacje):**
-1. Wrzuć zawartość tego folderu do nowego repozytorium na GitHubie.
-2. Na [vercel.com](https://vercel.com) kliknij "Add New… → Project" i wybierz
-   to repozytorium.
-3. Framework: "Other" / statyczny — nie trzeba nic konfigurować,
-   Vercel sam wykryje `index.html`.
-4. Kliknij "Deploy".
-
-Każda zmiana w `script.js` (np. dodanie filmu) i ponowny `git push` automatycznie
-zaktualizuje stronę.
-
-## CONNECT — podstrona do wysyłania zdjęć przez widzów
-
-Na stronie głównej w menu jest czerwony przycisk **CONNECT**, który prowadzi
-do `connect.html` — formularza, przez który każdy może wysłać Ci zdjęcie
-(razem z podpisem autora) prosto na e-mail `kruszwicasercekujaw@gmail.com`.
-
-Strona jest statyczna, więc do faktycznej wysyłki e-maila z załącznikami
-używa darmowej usługi **FormSubmit.co** — nie wymaga zakładania konta ani
-klucza API, więc nie musisz nic konfigurować w kodzie.
-
-**Jedyna rzecz, którą trzeba zrobić — jednorazowa aktywacja:**
-Przy pierwszym zgłoszeniu z formularza FormSubmit wyśle na
-`kruszwicasercekujaw@gmail.com` e-mail z linkiem aktywacyjnym
-("Please confirm your email" / "Aktywuj formularz"). Trzeba go kliknąć —
-dopiero od tego momentu zgłoszenia (także kolejne) będą naprawdę docierać
-na skrzynkę. Zajmuje to kilka sekund i robi się tylko raz.
-
-Limity w formularzu (można zmienić w pliku `connect.js`, stałe `MAX_FILES`,
-`MAX_FILE_SIZE_MB`, `MAX_TOTAL_SIZE_MB`):
-- do 5 zdjęć na zgłoszenie,
-- max 4 MB na jedno zdjęcie,
-- max 15 MB łącznie na zgłoszenie (większe e-maile bywają odrzucane przez
-  skrzynki pocztowe typu Gmail).
-
-## Struktura plików
+## Struktura
 
 ```
-index.html      — strona główna
-connect.html     — podstrona CONNECT (formularz wysyłki zdjęć)
-style.css       — wygląd (czarne tło, złoty/czerwony akcent, wieża jako motyw)
-script.js       — lista filmów i linków kontaktowych (tylko strona główna) — TU edytujesz treść
-connect.js      — obsługa formularza CONNECT (wysyłka przez FormSubmit.co)
-assets/logo.png — Twoje logo fanpage'a
-vercel.json     — konfiguracja Vercel (czyste URL-e)
+index.html                 – strona główna
+connect.html / connect.js  – CONNECT: wysyłka zdjęć (FormSubmit.co) + pobieranie APK + PWA
+polityka-prywatnosci.html  – polityka prywatności
+admin.html / admin.css / js/admin.js – panel admina
+style.css                  – wygląd strony (3 motywy)
+js/boot.js                 – ustawia motyw przed narysowaniem strony
+js/site.js                 – wspólne: treść, menu, belka „Polecam”
+js/home.js                 – filmy i odtwarzacz
+js/video.js                – rozpoznawanie linków YouTube/FB/TikTok/IG
+data/content.json          – treść domyślna
+api/content.js             – odczyt treści (publiczny)
+api/admin.js               – zapis z panelu (wymaga hasła)
+api/media.js               – wyświetlanie zdjęć wgranych w panelu
+api/save-score.js, top-scores.js, online.js, export-txt.js – gra (bez zmian)
+gra.html, gra/, xy/        – gry (bez zmian)
+apk/                       – aplikacja Connect na Androida
 ```
+
+## CONNECT – przypomnienie
+
+Formularz wysyła zdjęcia na `kruszwicasercekujaw@gmail.com` przez FormSubmit.co.
+Przy pierwszym zgłoszeniu FormSubmit przyśle e-mail aktywacyjny – trzeba kliknąć link.

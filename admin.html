@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel – Serce Kujaw</title>
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+
+<!-- LOGOWANIE -->
+<section class="login" id="loginView">
+  <form class="login-box" id="loginForm">
+    <div class="login-logo"><img src="/assets/logo.png" alt="Kruszwica Serce Kujaw"></div>
+    <h1>Panel strony</h1>
+    <label for="pw">Hasło</label>
+    <input type="password" id="pw" autocomplete="current-password" required>
+    <p class="err" id="loginErr" hidden></p>
+    <button class="btn primary block" type="submit" id="loginBtn">Zaloguj</button>
+  </form>
+</section>
+
+<!-- PANEL -->
+<div class="app" id="appView" hidden>
+  <header class="top">
+    <div class="top-inner">
+      <a href="/" class="top-logo" target="_blank" rel="noopener"><img src="/assets/logo.png" alt="Strona główna"></a>
+      <nav class="tabs" id="tabs" role="tablist">
+        <button role="tab" data-tab="films" class="on">Filmy</button>
+        <button role="tab" data-tab="texts">Teksty</button>
+        <button role="tab" data-tab="sponsors">Polecam</button>
+        <button role="tab" data-tab="look">Wygląd</button>
+        <button role="tab" data-tab="backup">Kopia</button>
+      </nav>
+      <div class="top-actions">
+        <a href="/" target="_blank" rel="noopener" class="btn ghost sm">Zobacz stronę</a>
+        <button class="btn ghost sm" id="logoutBtn">Wyloguj</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- FILMY -->
+    <section class="tab" data-panel="films">
+      <div class="tab-head">
+        <div>
+          <h2>Filmy</h2>
+          <p class="muted" id="filmsInfo"></p>
+        </div>
+        <button class="btn primary" id="addFilmBtn">+ Dodaj film</button>
+      </div>
+      <ol class="film-list" id="filmList"></ol>
+    </section>
+
+    <!-- TEKSTY -->
+    <section class="tab" data-panel="texts" hidden>
+      <div class="tab-head"><div><h2>Teksty na stronie</h2><p class="muted">Zmiany zobaczysz na stronie po kliknięciu „Opublikuj zmiany” na dole.</p></div></div>
+
+      <div class="card">
+        <h3>Na górze strony</h3>
+        <label>Nagłówek <input data-s="heroTitle" maxlength="120"></label>
+        <label>Tekst pod nagłówkiem <textarea data-s="heroText" rows="3" maxlength="600"></textarea></label>
+      </div>
+
+      <div class="card">
+        <h3>O mnie</h3>
+        <label>Nagłówek <input data-s="aboutTitle" maxlength="200"></label>
+        <label>Tekst <span class="hint">pusta linia = nowy akapit</span> <textarea data-s="aboutText" rows="12" maxlength="6000"></textarea></label>
+        <div class="img-field">
+          <img id="aboutPhotoPrev" alt="">
+          <div>
+            <span class="lbl">Zdjęcie</span>
+            <label class="btn ghost sm file-btn">Zmień zdjęcie <input type="file" accept="image/*" id="aboutPhotoInput"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Zachęta do wysyłania zdjęć (Connect)</h3>
+        <label>Nagłówek <input data-s="connectTitle" maxlength="160"></label>
+        <label>Tekst <textarea data-s="connectText" rows="2" maxlength="600"></textarea></label>
+      </div>
+
+      <div class="card">
+        <h3>Wsparcie</h3>
+        <label>Nagłówek <input data-s="supportTitle" maxlength="160"></label>
+        <label>Tekst <textarea data-s="supportText" rows="2" maxlength="600"></textarea></label>
+        <label>Link do wsparcia <input data-s="supportUrl" type="url" placeholder="https://buycoffee.to/..."></label>
+      </div>
+
+      <div class="card">
+        <h3>Kontakt</h3>
+        <label>Nagłówek <input data-s="contactTitle" maxlength="160"></label>
+        <label>Tekst <input data-s="contactText" maxlength="600"></label>
+        <span class="lbl">Przyciski z linkami</span>
+        <div id="contactList" class="rows"></div>
+        <button class="btn ghost sm" id="addContactBtn">+ Dodaj link</button>
+      </div>
+
+      <div class="card">
+        <h3>Aplikacja Connect (Android)</h3>
+        <label class="check"><input type="checkbox" data-s="apkEnabled"> Pokazuj przycisk „Pobierz aplikację”</label>
+        <label>Adres pliku APK <input data-s="apkUrl" placeholder="/apk/Connect%20Kruszwica.apk"></label>
+        <label>Opis <input data-s="apkNote" maxlength="300"></label>
+      </div>
+    </section>
+
+    <!-- POLECAM -->
+    <section class="tab" data-panel="sponsors" hidden>
+      <div class="tab-head">
+        <div><h2>Belka „Polecam”</h2><p class="muted">Logotypy na dole każdej strony. Kwadratowe obrazki wyglądają najlepiej.</p></div>
+        <button class="btn primary" id="addSponsorBtn">+ Dodaj</button>
+      </div>
+      <div class="card"><label>Napis przed logotypami <input data-s="sponsorsLabel" maxlength="40"></label></div>
+      <div id="sponsorList" class="sponsor-list"></div>
+    </section>
+
+    <!-- WYGLĄD -->
+    <section class="tab" data-panel="look" hidden>
+      <div class="tab-head"><div><h2>Wygląd strony</h2><p class="muted">Wybierz motyw i kliknij „Opublikuj zmiany”. „Podgląd” otwiera stronę w danym motywie bez zapisywania.</p></div></div>
+      <div class="themes" id="themes">
+        <article class="theme" data-theme="noc">
+          <img src="/assets/motyw-noc.jpg" alt="Podgląd motywu Wieża nocą">
+          <div class="theme-body">
+            <h3>Wieża nocą</h3>
+            <p class="muted">Ciemny i kinowy. Czerwień i złoto prosto z logo.</p>
+            <div class="theme-actions"><button class="btn primary sm" data-pick>Wybierz</button><a class="btn ghost sm" href="/?motyw=noc" target="_blank" rel="noopener">Podgląd</a></div>
+          </div>
+        </article>
+        <article class="theme" data-theme="goplo">
+          <img src="/assets/motyw-goplo.jpg" alt="Podgląd motywu Gopło">
+          <div class="theme-body">
+            <h3>Gopło</h3>
+            <p class="muted">Jasny i spokojny. Jeziorny turkus, eleganckie nagłówki.</p>
+            <div class="theme-actions"><button class="btn primary sm" data-pick>Wybierz</button><a class="btn ghost sm" href="/?motyw=goplo" target="_blank" rel="noopener">Podgląd</a></div>
+          </div>
+        </article>
+        <article class="theme" data-theme="jarmark">
+          <img src="/assets/motyw-jarmark.jpg" alt="Podgląd motywu Jarmark">
+          <div class="theme-body">
+            <h3>Jarmark</h3>
+            <p class="muted">Głośny jak festyn. Czerwień, żółć i plakatowe litery.</p>
+            <div class="theme-actions"><button class="btn primary sm" data-pick>Wybierz</button><a class="btn ghost sm" href="/?motyw=jarmark" target="_blank" rel="noopener">Podgląd</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- KOPIA -->
+    <section class="tab" data-panel="backup" hidden>
+      <div class="tab-head"><div><h2>Kopia zapasowa</h2><p class="muted">Każde opublikowanie zapisuje też automatyczną kopię na serwerze. Tutaj możesz pobrać kopię na swój komputer albo wczytać wcześniejszą.</p></div></div>
+      <div class="card">
+        <button class="btn primary" id="exportBtn">Pobierz kopię (plik .json)</button>
+        <label class="btn ghost file-btn">Wczytaj kopię z pliku <input type="file" accept="application/json,.json" id="importInput"></label>
+        <p class="muted small" id="updatedInfo"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="savebar" id="saveBar" hidden>
+    <span>Masz nieopublikowane zmiany</span>
+    <div>
+      <button class="btn ghost sm" id="discardBtn">Cofnij</button>
+      <button class="btn primary" id="publishBtn">Opublikuj zmiany</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDYCJA FILMU -->
+<dialog class="dlg" id="filmDlg">
+  <form method="dialog" class="dlg-box" id="filmForm">
+    <header class="dlg-head">
+      <h2 id="filmDlgTitle">Nowy film</h2>
+      <button type="button" class="x" data-cancel aria-label="Zamknij">✕</button>
+    </header>
+    <div class="dlg-body">
+      <label>Link do filmu <span class="hint">YouTube, Facebook, TikTok lub Instagram</span>
+        <input id="fUrl" type="url" required placeholder="https://www.youtube.com/watch?v=...">
+      </label>
+      <p class="detect" id="fDetect"></p>
+      <label>Tytuł <input id="fTitle" required maxlength="200"></label>
+      <label>Opis <textarea id="fDesc" rows="3" maxlength="2000"></textarea></label>
+      <div class="two">
+        <label>Data <input id="fDate" maxlength="60" placeholder="np. Grudzień 2026"></label>
+        <div>
+          <span class="lbl">Format</span>
+          <div class="seg">
+            <label><input type="radio" name="fOr" value="landscape" checked> Poziomy</label>
+            <label><input type="radio" name="fOr" value="portrait"> Pionowy (rolka)</label>
+          </div>
+        </div>
+      </div>
+      <div class="img-field">
+        <div class="thumb-prev" id="fThumbPrev"></div>
+        <div>
+          <span class="lbl">Miniatura</span>
+          <p class="hint" id="fThumbHint">Dla YouTube pobiera się sama.</p>
+          <label class="btn ghost sm file-btn">Wgraj własną <input type="file" accept="image/*" id="fThumbInput"></label>
+          <button type="button" class="btn ghost sm" id="fThumbClear" hidden>Usuń własną</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="fFeatured"> Wyróżniony – duży film na górze strony</label>
+      <label class="check"><input type="checkbox" id="fHidden"> Ukryty – nie pokazuj na stronie</label>
+      <p class="err" id="fErr" hidden></p>
+    </div>
+    <footer class="dlg-foot">
+      <button type="button" class="btn danger ghost" id="fDelete">Usuń film</button>
+      <span class="sp"></span>
+      <button type="button" class="btn ghost" data-cancel>Anuluj</button>
+      <button type="submit" class="btn primary" id="fSave">Zapisz i opublikuj</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="/js/video.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

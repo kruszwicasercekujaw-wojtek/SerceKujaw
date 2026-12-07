@@ -36,20 +36,41 @@ const COMPRESS_TARGET_KB = 700;         // docelowy rozmiar pojedynczego zdjęci
 const HIDDEN_IFRAME_NAME = "formSubmitHiddenFrame";
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.getElementById("year").textContent = new Date().getFullYear();
+  setupPhotoForm();
+  setupAppCard();
+});
 
-  // Menu mobilne (identyczne jak na stronie głównej)
-  const navToggle = document.getElementById("navToggle");
-  const navLinks = document.getElementById("navLinks");
-  if (navToggle && navLinks) {
-    navToggle.addEventListener("click", () => navLinks.classList.toggle("active"));
-    navLinks.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => navLinks.classList.remove("active"));
+/* Karta "Connect na telefon": link do APK (z panelu admina)
+   i przycisk instalacji PWA, gdy przeglądarka na to pozwala. */
+function setupAppCard() {
+  if (window.SK && window.SK.content) {
+    window.SK.content.then((c) => {
+      const s = (c && c.settings) || {};
+      const card = document.getElementById("apkCard");
+      const link = document.getElementById("apkLink");
+      if (s.apkEnabled === false) { link.hidden = true; }
+      else if (s.apkUrl) { link.href = window.SK.safeUrl(s.apkUrl); }
+      if (s.apkNote) document.getElementById("apkNote").textContent = s.apkNote;
+      if (card && link.hidden && document.getElementById("installBtn").hidden) {
+        document.getElementById("apkNote").textContent = "Dodaj tę stronę do ekranu głównego telefonu – będzie działać jak aplikacja.";
+      }
     });
   }
-
-  setupPhotoForm();
-});
+  let deferred = null;
+  const btn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  btn.addEventListener("click", async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice;
+    deferred = null;
+    btn.hidden = true;
+  });
+}
 
 /* Kompresuje jeden plik obrazu do File (JPEG), zmniejszając wymiary
    i jakość, aż zmieści się w docelowym rozmiarze (albo po kilku
@@ -132,6 +153,7 @@ function setupPhotoForm() {
   const errorBox = document.getElementById("formError");
   const successBox = document.getElementById("formSuccess");
   const submitBtn = document.getElementById("submitBtn");
+  const fileDrop = document.getElementById("fileDrop");
 
   if (!form) return;
 
@@ -178,6 +200,7 @@ function setupPhotoForm() {
 
   function renderPreviews() {
     previewGrid.innerHTML = "";
+    fileDrop.classList.toggle("has-files", selectedFiles.length > 0);
     selectedFiles.forEach((file, i) => {
       const url = URL.createObjectURL(file);
       const item = document.createElement("div");

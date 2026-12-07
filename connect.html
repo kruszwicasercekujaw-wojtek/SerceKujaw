@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Connect — Wyślij zdjęcie | Serce Kujaw</title>
-<meta name="description" content="Masz ciekawe zdjęcie z Kruszwicy? Wyślij je do Serce Kujaw — może pojawi się na stronie lub w kolejnym materiale.">
+<title>Connect – wyślij zdjęcie | Serce Kujaw</title>
+<meta name="description" content="Masz ciekawe zdjęcie z Kruszwicy? Wyślij je do Serce Kujaw – może pojawi się na stronie lub w kolejnym materiale.">
 <link rel="icon" href="assets/logo.png">
 
 <!-- PWA — pozwala zainstalować tę podstronę jako apkę na telefonie -->
 <link rel="manifest" href="/connect.webmanifest">
-<meta name="theme-color" content="#0a0a09">
+<meta name="theme-color" content="#15110f">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,165 +17,147 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bad+Script&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<script src="/js/boot.js"></script>
+<link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="page-connect">
 
-<div class="grain"></div>
-
-<header class="nav">
+<header class="site-nav">
   <div class="nav-inner">
-    <a href="index.html#top" class="nav-brand">
-      <img src="assets/logo.png" alt="Serce Kujaw logo" class="nav-logo">
+    <a href="/" class="brand" aria-label="Serce Kujaw – strona główna">
+      <img src="assets/logo.png" alt="Kruszwica Serce Kujaw">
     </a>
-
-    <button class="nav-toggle" id="navToggle" aria-label="Otwórz menu">
-      <span></span>
-      <span></span>
-      <span></span>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
     </button>
-
     <nav class="nav-links" id="navLinks">
-      <a href="index.html">HOME</a>
-      <a href="index.html#o-mnie">O mnie</a>
-      <a href="#wesprzyj-mnie" class="nav-support">WESPRZYJ MNIE</a>
-      <a href="connect.html" class="nav-connect active">CONNECT</a>
-      <a href="index.html#kontakt">Kontakt</a>
+      <a href="/#filmy">Filmy</a>
+      <a href="/#o-mnie">O mnie</a>
+      <a href="/#kontakt">Kontakt</a>
+      <a href="/connect" class="pill pill-connect" aria-current="page">Connect</a>
+      <a href="https://buycoffee.to/SerceKujaw" data-support-link target="_blank" rel="noopener noreferrer" class="pill pill-support">Wesprzyj mnie</a>
     </nav>
   </div>
 </header>
 
 <main>
 
-  <section class="connect-hero" id="top">
-    <span class="section-num">Podziel się kadrem</span>
-    <h1>CONNECT</h1>
-    <p class="connect-lead">
-      Masz zdjęcie z Kruszwicy, znad Gopła albo z lokalnego wydarzenia?
-      Wyślij je do mnie! Najciekawsze kadry mogą trafić na stronę
-      albo do kolejnego materiału (zawsze z podpisem autora).
-    </p>
-  </section>
-
-  <section class="connect-form-section">
-    <form id="photoForm" class="photo-form" novalidate
-          method="POST"
-          action="https://formsubmit.co/kruszwicasercekujaw@gmail.com"
-          enctype="multipart/form-data">
-
-      <input type="hidden" name="_subject" value="Nowe zdjęcie — Serce Kujaw">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" id="nextRedirect" value="">
-
-      <div class="form-group">
-        <label for="authorName">Autor zdjęcia *</label>
-        <input type="text" id="authorName" name="Autor zdjęcia" placeholder="Imię, nazwisko lub nick" required>
-      </div>
-
-      <div class="form-group">
-        <label for="authorEmail">Twój e-mail (opcjonalnie, na wypadek pytań)</label>
-        <input type="email" id="authorEmail" name="E-mail autora" placeholder="twoj@email.pl">
-      </div>
-
-      <div class="form-group">
-        <label for="photoMessage">Krótki opis / gdzie i kiedy zrobione (opcjonalnie)</label>
-        <textarea id="photoMessage" name="Opis" rows="3" placeholder="Np. Gopło, zachód słońca, lipiec 2026"></textarea>
-      </div>
-
-      <div class="form-group">
-        <label for="photoFiles">Dodaj zdjęcia * <span class="field-hint">(do 10 plików — zdjęcia są automatycznie kompresowane przed wysyłką)</span></label>
-
-        <label class="file-drop" id="fileDrop" for="photoFiles">
-          <span class="file-drop-icon" aria-hidden="true">＋</span>
-          <span class="file-drop-text">Kliknij, aby wybrać zdjęcia</span>
-        </label>
-        <input type="file" id="photoFiles" name="attachment" accept="image/*" multiple required>
-
-        <div class="file-preview-grid" id="filePreviewGrid"></div>
-      </div>
-
-      <p class="form-error" id="formError" hidden></p>
-
-      <button type="submit" class="btn-primary btn-send" id="submitBtn">Wyślij</button>
-
-      <p class="form-note">
-        Wysyłając zdjęcie, potwierdzasz że masz do niego prawa i zgadzasz się
-        na jego ewentualną publikację na FACEBOOK Kruszwica Serce Kujaw z podpisem autora.
-        Szczegóły w <a href="polityka-prywatnosci.html">polityce prywatności</a>.
-      </p>
-    </form>
-
-    <!-- Widok po wysłaniu (pokazywany po powrocie z przekierowania _next) -->
-    <div class="form-success" id="formSuccess" hidden>
-      <div class="success-icon" aria-hidden="true">✓</div>
-      <h2>Wysłano!</h2>
-      <p>Dziękuję za zdjęcie! Dotarło już na moją skrzynkę. Jeśli trafi na stronę
-         albo do materiału, na pewno podpiszę je Twoim imieniem/nickiem.</p>
-      <a href="connect.html" class="btn-primary">Wyślij kolejne zdjęcie</a>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>Connect</h1>
+      <p class="lead">Masz zdjęcie z Kruszwicy, znad Gopła albo z lokalnego wydarzenia? Wyślij je do mnie. Najciekawsze kadry mogą trafić na stronę albo do kolejnego materiału – zawsze z podpisem autora.</p>
     </div>
   </section>
 
+  <section class="section connect-body">
+    <div class="wrap connect-grid">
 
-  <!-- WESPRZYJ MNIE -->
-  <section class="support" id="wesprzyj-mnie">
-    <div class="support-inner">
-      <span class="section-num">Wsparcie</span>
-      <h2>WESPRZYJ MNIE</h2>
+      <div class="panel">
+        <form id="photoForm" class="photo-form" novalidate
+              method="POST"
+              action="https://formsubmit.co/kruszwicasercekujaw@gmail.com"
+              enctype="multipart/form-data">
 
-      <p class="support-lead">👉 Podoba Ci się to, co robię? 🔥🎥</p>
-      <p class="support-text">Postaw mi wirtualną kawę ☕ i dodaj energii do tworzenia kolejnych materiałów!</p>
+          <input type="hidden" name="_subject" value="Nowe zdjęcie — Serce Kujaw">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" id="nextRedirect" value="">
 
-      <div class="support-action">
-        <span>➡️ Wjedź na stronę:</span>
-        <a href="https://buycoffee.to/SerceKujaw" target="_blank" rel="noopener noreferrer" class="btn-primary" id="buyCoffeeLink">
-          buycoffee.to/SerceKujaw
-        </a>
+          <div class="field">
+            <label for="authorName">Autor zdjęcia</label>
+            <input type="text" id="authorName" name="Autor zdjęcia" placeholder="Imię, nazwisko lub nick" required autocomplete="name">
+          </div>
+
+          <div class="field">
+            <label for="authorEmail">E-mail <span class="opt">opcjonalnie, gdybym miał pytanie</span></label>
+            <input type="email" id="authorEmail" name="E-mail autora" placeholder="twoj@email.pl" autocomplete="email">
+          </div>
+
+          <div class="field">
+            <label for="photoMessage">Gdzie i kiedy <span class="opt">opcjonalnie</span></label>
+            <textarea id="photoMessage" name="Opis" rows="3" placeholder="Np. Gopło, zachód słońca, lipiec 2026"></textarea>
+          </div>
+
+          <div class="field">
+            <span class="label">Zdjęcia <span class="opt">do 10 plików, zmniejszam je automatycznie przed wysyłką</span></span>
+            <label class="file-drop" id="fileDrop" for="photoFiles">
+              <span class="file-drop-icon" aria-hidden="true">+</span>
+              <span>Wybierz zdjęcia z telefonu lub komputera</span>
+            </label>
+            <input type="file" id="photoFiles" name="attachment" accept="image/*" multiple required>
+            <div class="file-preview-grid" id="filePreviewGrid"></div>
+          </div>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Wyślij</button>
+
+          <p class="form-note">
+            Wysyłając zdjęcie, potwierdzasz, że masz do niego prawa i zgadzasz się
+            na jego ewentualną publikację na profilu Kruszwica Serce Kujaw z podpisem autora.
+            Szczegóły w <a href="/polityka-prywatnosci">polityce prywatności</a>.
+          </p>
+        </form>
+
+        <div class="form-success" id="formSuccess" hidden>
+          <div class="success-icon" aria-hidden="true">✓</div>
+          <h2>Wysłano!</h2>
+          <p>Dziękuję za zdjęcie – dotarło na moją skrzynkę. Jeśli trafi na stronę albo do materiału, podpiszę je Twoim imieniem lub nickiem.</p>
+          <a href="/connect" class="btn btn-primary">Wyślij kolejne zdjęcie</a>
+        </div>
       </div>
 
-      <p class="support-thanks">Dzięki Waszemu wsparciu mogę działać jeszcze mocniej ♥️💪</p>
+      <aside class="connect-side">
+        <div class="panel app-card" id="apkCard">
+          <h2>Connect na telefon</h2>
+          <p id="apkNote">Aplikacja na Androida – wysyłasz zdjęcia prosto z telefonu.</p>
+          <a class="btn btn-primary btn-block" id="apkLink" href="/apk/Connect%20Kruszwica.apk" download>Pobierz aplikację (Android)</a>
+          <button class="btn btn-ghost btn-block" id="installBtn" hidden>Dodaj do ekranu głównego</button>
+          <p class="small">Na iPhonie: otwórz tę stronę w Safari, stuknij „Udostępnij” i wybierz „Do ekranu początkowego”.</p>
+        </div>
+        <div class="panel tips">
+          <h2>Co się przyda</h2>
+          <ul>
+            <li>Wydarzenia, ludzie, pogoda nad Gopłem, zmiany w mieście.</li>
+            <li>Zdjęcia w poziomie lepiej sprawdzają się w filmach.</li>
+            <li>Podpisz, gdzie zrobione – łatwiej mi je opisać.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+  <section class="section band band-support" id="wesprzyj-mnie">
+    <div class="wrap band-inner">
+      <div>
+        <h2 id="supportTitle">Podoba Ci się to, co robię?</h2>
+        <p id="supportText">Postaw mi wirtualną kawę i dodaj energii do tworzenia kolejnych materiałów.</p>
+      </div>
+      <a href="https://buycoffee.to/SerceKujaw" data-support-link target="_blank" rel="noopener noreferrer" class="btn btn-support">Postaw kawę na buycoffee.to</a>
     </div>
   </section>
 
 </main>
 
 <footer class="footer">
-  <img src="assets/logo.png" alt="Serce Kujaw" class="footer-logo">
-  <p>&copy; <span id="year"></span> Serce Kujaw — Kruszwica</p>
-  <p><a href="polityka-prywatnosci.html">Polityka prywatności</a></p>
+  <div class="wrap footer-inner">
+    <img src="assets/logo.png" alt="" class="footer-logo">
+    <p>&copy; <span id="year"></span> Kruszwica Serce Kujaw</p>
+    <p class="footer-links"><a href="/">Strona główna</a><a href="/polityka-prywatnosci">Polityka prywatności</a></p>
+  </div>
 </footer>
 
-<div class="bottom-ad-bar">
-  <div class="ad-content">
-    <span class="ad-label">POLECAM:</span>
-    <a href="https://www.facebook.com/wakacjepltorunstawki" target="_blank" rel="noopener noreferrer">
-      <img src="assets/wakacje.jpg" alt="Wakacje.pl Toruń Stawki" class="ad-logo">
-    </a>
-    <a href="https://kruszwica.net" target="_blank" rel="noopener noreferrer">
-      <img src="assets/kruszwicanet.jpg" alt="Kruszwica.net" class="ad-logo">
-    </a>
-    <a href="https://kruszwica.dlawas.info/" target="_blank" rel="noopener noreferrer">
-      <img src="assets/dlawas.jpg" alt="Kruszwica DlaWas.info" class="ad-logo">
-    </a>
-    <a href="https://www.facebook.com/profile.php?id=61558717479239" target="_blank" rel="noopener noreferrer">
-      <img src="assets/potencjał.jpg" alt="Odkryj Swój Potencjał" class="ad-logo">
-    </a>
-    <a href="https://www.facebook.com/profile.php?id=100065136093573" target="_blank" rel="noopener noreferrer">
-      <img src="assets/delikatesy.jpg" alt="Delikatesy" class="ad-logo">
-    </a>
-  </div>
-</div>
+<aside class="sponsor-bar" id="sponsorBar" hidden aria-label="Polecam"></aside>
 
-<script src="connect.js"></script>
-
+<script src="/js/site.js"></script>
+<script src="/connect.js"></script>
 <script>
-  // Rejestrujemy service worker TYLKO dla tej podstrony (scope: /connect.html),
-  // więc nie wpływa na resztę serwisu (index.html itd.).
+  // Service worker tylko dla tej podstrony (scope: /connect) — PWA
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker
-        .register("/sw-connect.js", { scope: "/connect.html" })
+        .register("/sw-connect.js", { scope: "/connect" })
         .catch((err) => console.warn("Rejestracja service workera nie powiodła się:", err));
     });
   }

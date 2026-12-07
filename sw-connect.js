@@ -1,5 +1,5 @@
 /* ============================================================
-   SERVICE WORKER — tylko dla podstrony /connect.html
+   SERVICE WORKER — tylko dla podstrony /connect
    ------------------------------------------------------------
    Cel: pozwolić zainstalować connect.html jako apkę (PWA) i dać
    podstawowe działanie offline dla samej powłoki strony
@@ -8,13 +8,16 @@
    przez sieć, żeby zdjęcia na pewno dotarły.
    ============================================================ */
 
-const CACHE_NAME = "connect-shell-v1";
+const CACHE_NAME = "connect-shell-v2";
 
 // Statyczne pliki potrzebne, żeby strona w ogóle się wyrenderowała offline.
 const SHELL_FILES = [
-  "/connect.html",
+  "/connect",
   "/style.css",
   "/connect.js",
+  "/js/boot.js",
+  "/js/site.js",
+  "/data/content.json",
   "/assets/logo.png",
   "/assets/icon-192.png",
   "/assets/icon-192-maskable.png",
@@ -64,6 +67,6 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return networkResponse;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match("/connect.html")))
+      .catch(() => caches.match(req).then((cached) => cached || caches.match("/connect")))
   );
 });
